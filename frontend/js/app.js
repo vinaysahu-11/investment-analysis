@@ -814,7 +814,7 @@
 
   /* ==================== API MODAL ==================== */
   function openSettingsModal() {
-    els.apiUrlInput.value = global.AppConfig.getApiBaseUrl();
+    els.apiUrlInput.value = global.AppConfig.getApiBaseUrl() || global.location.origin;
     els.modalConnectionResult.textContent = "";
     els.modalConnectionResult.style.color = "";
     els.apiSettingsModal.classList.remove("hidden");
@@ -991,8 +991,8 @@
     els.testSaveApiBtn.addEventListener("click", testAndSaveApiUrl);
     els.resetApiUrlBtn.addEventListener("click", async () => {
       const defaultUrl = global.AppConfig.resetApiBaseUrl();
-      els.apiUrlInput.value = defaultUrl;
-      els.modalConnectionResult.textContent = `Reset to ${defaultUrl}`;
+      els.apiUrlInput.value = defaultUrl || global.location.origin;
+      els.modalConnectionResult.textContent = `Reset to ${defaultUrl || "same-origin (/api)"}`;
       els.modalConnectionResult.style.color = "#475569";
       await refreshBackendStatus();
     });

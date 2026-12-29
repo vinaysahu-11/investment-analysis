@@ -12,8 +12,8 @@
     if (hostname === "localhost" || hostname === "127.0.0.1" || hostname === "") {
       return "http://127.0.0.1:8000";
     }
-    // When deployed on Vercel with a separate backend, users can override via ?api=... or API Settings modal
-    return "http://127.0.0.1:8000";
+    // On hosted deployments (e.g. Vercel), default to same-origin /api routes
+    return "";
   }
 
   function normalizeUrl(url) {
@@ -48,6 +48,8 @@
       const cleaned = normalizeUrl(url);
       if (cleaned) {
         global.localStorage.setItem(STORAGE_KEY, cleaned);
+      } else {
+        global.localStorage.removeItem(STORAGE_KEY);
       }
       return cleaned;
     },
