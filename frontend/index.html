@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Investment Portfolio Dashboard – Investment Risk & Return Analysis. Upload CSV or Excel portfolios to analyze performance, volatility, Sharpe ratio, asset allocation, and correlations." />
+  <title>Investment Portfolio Dashboard – Risk & Return Analysis</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="css/styles.css" />
+
+  <!-- Plotly.js CDN -->
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer></script>
+</head>
+<body>
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- ==================== SIDEBAR ==================== -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 3v18h18" />
+            <path d="M18 9l-5 5-4-4-4 4" />
+            <circle cx="18" cy="9" r="1.5" fill="currentColor" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">PortfolioPulse</span>
+          <span class="brand-tag">Risk &amp; Return Analytics</span>
+        </div>
+        <button id="closeSidebarBtn" class="icon-btn mobile-only" type="button" aria-label="Close navigation menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" role="navigation">
+        <div class="nav-group-label">Analytics</div>
+        <button class="nav-item active" type="button" data-view="overview">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="9" rx="1" />
+            <rect x="14" y="3" width="7" height="5" rx="1" />
+            <rect x="14" y="12" width="7" height="9" rx="1" />
+            <rect x="3" y="16" width="7" height="5" rx="1" />
+          </svg>
+          <span>Overview</span>
+        </button>
+
+        <button class="nav-item" type="button" data-view="upload">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
+          </svg>
+          <span>Upload Dataset</span>
+        </button>
+
+        <button class="nav-item" type="button" data-view="performance">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+            <polyline points="16 7 22 7 22 13" />
+          </svg>
+          <span>Performance Analysis</span>
+        </button>
+
+        <button class="nav-item" type="button" data-view="risk">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <line x1="12" y1="8" x2="12" y2="12" />
+            <line x1="12" y1="16" x2="12.01" y2="16" />
+          </svg>
+          <span>Risk Analysis</span>
+        </button>
+
+        <button class="nav-item" type="button" data-view="return">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="20" x2="12" y2="10" />
+            <line x1="18" y1="20" x2="18" y2="4" />
+            <line x1="6" y1="20" x2="6" y2="16" />
+          </svg>
+          <span>Return Analysis</span>
+        </button>
+
+        <button class="nav-item" type="button" data-view="reports">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="16" y1="13" x2="8" y2="13" />
+            <line x1="16" y1="17" x2="8" y2="17" />
+          </svg>
+          <span>Reports</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="api-status-box">
+          <div class="api-status-row">
+            <span id="apiDot" class="status-dot checking"></span>
+            <span id="apiStatusText" class="api-status-label">Checking Backend...</span>
+          </div>
+          <button id="openSettingsBtn" class="sidebar-link-btn" type="button">
+            Configure API Endpoint
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <div class="main-wrapper">
+      <!-- TOP HEADER -->
+      <header class="top-header">
+        <div class="header-left">
+          <button id="openSidebarBtn" class="icon-btn mobile-only" type="button" aria-label="Open navigation menu">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
+          <div class="title-block">
+            <h1 class="project-title">Investment Portfolio Dashboard</h1>
+            <p class="project-subtitle">Investment Risk &amp; Return Analysis</p>
+          </div>
+        </div>
+
+        <div class="header-controls">
+          <!-- Dataset Status -->
+          <div id="datasetStatusBadge" class="dataset-status status-empty" role="status" aria-live="polite">
+            <span class="status-indicator"></span>
+            <span id="datasetStatusText">No Dataset Uploaded</span>
+          </div>
+
+          <!-- Date Filter -->
+          <form id="dateFilterForm" class="date-filter-group" aria-label="Date Range Filter">
+            <div class="date-input-wrap">
+              <label for="filterStartDate">From</label>
+              <input id="filterStartDate" type="date" disabled />
+            </div>
+            <div class="date-input-wrap">
+              <label for="filterEndDate">To</label>
+              <input id="filterEndDate" type="date" disabled />
+            </div>
+            <button id="applyDateFilterBtn" class="btn btn-secondary btn-sm" type="submit" disabled>
+              Apply
+            </button>
+            <button id="resetDateFilterBtn" class="btn btn-ghost btn-sm" type="button" disabled title="Reset to full dataset date range">
+              Reset
+            </button>
+          </form>
+
+          <!-- Upload Button -->
+          <button id="headerUploadBtn" class="btn btn-primary" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+            <span>Upload Dataset</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- GLOBAL ALERT / ERROR BANNER -->
+      <div id="globalAlert" class="global-alert hidden" role="alert">
+        <div class="alert-content">
+          <svg class="alert-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="8" x2="12" y2="12" />
+            <line x1="12" y1="16" x2="12.01" y2="16" />
+          </svg>
+          <span id="globalAlertMessage"></span>
+        </div>
+        <button id="dismissAlertBtn" class="icon-btn" type="button" aria-label="Dismiss notification">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- LOADING OVERLAY -->
+      <div id="loadingOverlay" class="loading-overlay hidden" role="status" aria-live="assertive">
+        <div class="loading-card">
+          <div class="spinner" aria-hidden="true"></div>
+          <p id="loadingMessage" class="loading-title">Processing Portfolio Dataset...</p>
+          <p class="loading-subtext">Computing returns, volatility, Sharpe ratio, and correlation matrix</p>
+        </div>
+      </div>
+
+      <!-- MAIN WORKSPACE VIEWS -->
+      <main class="workspace">
+
+        <!-- ==================== VIEW 1: OVERVIEW ==================== -->
+        <section id="view-overview" class="view-section active" aria-label="Portfolio Overview">
+          <!-- Onboarding / Empty Data Callout (Shown only when no dataset is loaded) -->
+          <div id="emptyStateBanner" class="onboarding-banner">
+            <div class="onboarding-text">
+              <span class="pill-badge">Awaiting Portfolio Data</span>
+              <h2>Upload your CSV or Excel investment dataset to start analyzing</h2>
+              <p>
+                All KPIs and interactive visualizations compute dynamically from your uploaded portfolio records—no dummy numbers are pre-filled.
+                Need a formatting reference? Download our synthetic sample template dataset below and inspect or upload it.
+              </p>
+              <div class="onboarding-actions">
+                <button id="bannerUploadBtn" class="btn btn-primary" type="button">
+                  Upload CSV / Excel File
+                </button>
+                <button id="downloadSampleCsvBanner" class="btn btn-secondary" type="button">
+                  Download Sample CSV
+                </button>
+                <button id="downloadSampleXlsxBanner" class="btn btn-secondary" type="button">
+                  Download Sample Excel (.xlsx)
+                </button>
+              </div>
+            </div>
+            <div class="onboarding-schema-hint">
+              <div class="schema-hint-title">Accepted Dataset Columns</div>
+              <ul class="schema-hint-list">
+                <li><code>Date</code> — Valuation date (YYYY-MM-DD)</li>
+                <li><code>Asset</code> — Ticker or holding name</li>
+                <li><code>Category</code> — Asset class (optional)</li>
+                <li><code>Invested_Amount</code> — Cost basis / capital</li>
+                <li><code>Current_Value</code> — Market value on date</li>
+              </ul>
+              <p class="schema-alt-note">Or provide <code>Quantity</code>, <code>Buy_Price</code>, and <code>Current_Price</code>.</p>
+            </div>
+          </div>
+
+          <!-- Active Dataset Summary Strip (Shown when dataset is loaded) -->
+          <div id="activeDatasetStrip" class="active-strip hidden">
+            <div class="active-strip-info">
+              <span class="strip-label">Active Dataset:</span>
+              <strong id="stripFilename">—</strong>
+              <span class="strip-divider">&bull;</span>
+              <span id="stripRange">—</span>
+              <span class="strip-divider">&bull;</span>
+              <span id="stripCounts">—</span>
+              <span id="sampleNoticeBadge" class="sample-tag hidden">Sample Template Data</span>
+            </div>
+            <div class="active-strip-actions">
+              <button id="quickExportPdfBtn" class="btn btn-secondary btn-sm" type="button">Export PDF</button>
+              <button id="quickExportExcelBtn" class="btn btn-secondary btn-sm" type="button">Export Excel</button>
+            </div>
+          </div>
+
+          <!-- 6 KPI CARDS -->
+          <div class="kpi-grid" aria-label="Portfolio Key Performance Indicators">
+            <article class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Total Investment</span>
+                <span class="kpi-icon kpi-icon-indigo" aria-hidden="true">$</span>
+              </div>
+              <div id="kpiTotalInvestment" class="kpi-value mono">—</div>
+              <div id="kpiTotalInvestmentSub" class="kpi-sub">Upload dataset to calculate</div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Current Portfolio Value</span>
+                <span class="kpi-icon kpi-icon-sky" aria-hidden="true">PV</span>
+              </div>
+              <div id="kpiCurrentValue" class="kpi-value mono">—</div>
+              <div id="kpiCurrentValueSub" class="kpi-sub">Net gain/loss pending</div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Total Return %</span>
+                <span class="kpi-icon kpi-icon-emerald" aria-hidden="true">%</span>
+              </div>
+              <div id="kpiTotalReturn" class="kpi-value mono">—</div>
+              <div id="kpiTotalReturnSub" class="kpi-sub">Cumulative capital return</div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Average Return</span>
+                <span class="kpi-icon kpi-icon-teal" aria-hidden="true">AR</span>
+              </div>
+              <div id="kpiAverageReturn" class="kpi-value mono">—</div>
+              <div id="kpiAverageReturnSub" class="kpi-sub">Periodic &amp; annualized mean</div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Portfolio Volatility</span>
+                <span class="kpi-icon kpi-icon-amber" aria-hidden="true">&sigma;</span>
+              </div>
+              <div id="kpiVolatility" class="kpi-value mono">—</div>
+              <div id="kpiVolatilitySub" class="kpi-sub">Annualized standard deviation</div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Sharpe Ratio</span>
+                <span class="kpi-icon kpi-icon-violet" aria-hidden="true">SR</span>
+              </div>
+              <div id="kpiSharpeRatio" class="kpi-value mono">—</div>
+              <div id="kpiSharpeRatioSub" class="kpi-sub">Risk-adjusted return (Rf: 4.0%)</div>
+            </article>
+          </div>
+
+          <!-- CHARTS GRID (All 5 Charts) -->
+          <div class="charts-grid">
+            <!-- 1. Portfolio Performance Line Chart -->
+            <article class="chart-card span-8">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Portfolio Performance</h3>
+                  <p class="card-subtitle">Portfolio market value vs invested capital over time</p>
+                </div>
+                <div class="segmented-control" role="group" aria-label="Performance view mode">
+                  <button class="seg-btn active" type="button" data-perf-mode="value">Value ($)</button>
+                  <button class="seg-btn" type="button" data-perf-mode="return">Return (%)</button>
+                </div>
+              </div>
+              <div id="chartPerformanceOverview" class="chart-container">
+                <div class="chart-empty-state">Upload a dataset to display Portfolio Performance</div>
+              </div>
+            </article>
+
+            <!-- 2. Asset Allocation Donut Chart -->
+            <article class="chart-card span-4">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Asset Allocation</h3>
+                  <p class="card-subtitle">Latest portfolio distribution</p>
+                </div>
+                <div class="segmented-control" role="group" aria-label="Allocation grouping">
+                  <button class="seg-btn active" type="button" data-alloc-mode="asset">Asset</button>
+                  <button class="seg-btn" type="button" data-alloc-mode="category">Category</button>
+                </div>
+              </div>
+              <div id="chartAllocationOverview" class="chart-container">
+                <div class="chart-empty-state">Upload a dataset to display Asset Allocation</div>
+              </div>
+            </article>
+
+            <!-- 3. Monthly Returns Bar Chart -->
+            <article class="chart-card span-6">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Monthly Returns</h3>
+                  <p class="card-subtitle">Cashflow-adjusted monthly portfolio return %</p>
+                </div>
+              </div>
+              <div id="chartMonthlyOverview" class="chart-container">
+                <div class="chart-empty-state">Upload a dataset to display Monthly Returns</div>
+              </div>
+            </article>
+
+            <!-- 4. Risk vs Return Scatter Plot -->
+            <article class="chart-card span-6">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Risk vs Return</h3>
+                  <p class="card-subtitle">Annualized volatility vs return per asset (bubble size = weight)</p>
+                </div>
+              </div>
+              <div id="chartRiskReturnOverview" class="chart-container">
+                <div class="chart-empty-state">Upload a dataset to display Risk vs Return</div>
+              </div>
+            </article>
+
+            <!-- 5. Correlation Heatmap -->
+            <article class="chart-card span-12">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Asset Correlation Heatmap</h3>
+                  <p class="card-subtitle">Pairwise Pearson correlation of periodic asset returns (-1.0 to +1.0)</p>
+                </div>
+              </div>
+              <div id="chartCorrelationOverview" class="chart-container chart-tall">
+                <div class="chart-empty-state">Upload a multi-asset time-series dataset to display Correlation Heatmap</div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 2: UPLOAD DATASET ==================== -->
+        <section id="view-upload" class="view-section" aria-label="Upload Portfolio Dataset">
+          <div class="section-header">
+            <div>
+              <h2>Upload &amp; Validate Portfolio Dataset</h2>
+              <p>Import your CSV or Excel (.xlsx / .xls) investment records for instant risk and return analysis.</p>
+            </div>
+            <div class="section-actions">
+              <button id="downloadSampleCsvBtn" class="btn btn-secondary" type="button">Download Sample CSV</button>
+              <button id="downloadSampleXlsxBtn" class="btn btn-secondary" type="button">Download Sample Excel</button>
+            </div>
+          </div>
+
+          <div class="upload-layout">
+            <!-- Drag & Drop Zone -->
+            <div class="card upload-card">
+              <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Drop CSV or Excel file here or click to browse">
+                <input id="fileInput" type="file" accept=".csv,.xlsx,.xls" class="visually-hidden" />
+                <div class="drop-zone-icon" aria-hidden="true">
+                  <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="17 8 12 3 7 8" />
+                    <line x1="12" y1="3" x2="12" y2="15" />
+                  </svg>
+                </div>
+                <p class="drop-zone-title">Drag &amp; drop your portfolio file here</p>
+                <p class="drop-zone-subtitle">Supports <strong>.CSV</strong> and <strong>.XLSX / .XLS</strong> spreadsheets</p>
+                <button id="browseFileBtn" class="btn btn-primary" type="button">Choose File from Device</button>
+              </div>
+
+              <!-- Uploaded File Info Bar -->
+              <div id="uploadedFileMeta" class="file-meta-bar hidden">
+                <div class="file-meta-main">
+                  <div class="file-badge" id="fileExtBadge">CSV</div>
+                  <div>
+                    <div id="uploadedFilename" class="file-name">—</div>
+                    <div id="uploadedFileStats" class="file-stats">—</div>
+                  </div>
+                </div>
+                <button id="clearDatasetBtn" class="btn btn-ghost btn-sm" type="button">Clear Dataset</button>
+              </div>
+
+              <!-- Validation Errors Container -->
+              <div id="validationErrorsBox" class="validation-box hidden" role="alert">
+                <div class="validation-header">
+                  <strong>Dataset Validation Errors</strong>
+                  <span id="validationErrorCount" class="error-count-pill">0 issues</span>
+                </div>
+                <ul id="validationErrorList" class="validation-list"></ul>
+              </div>
+            </div>
+
+            <!-- Schema Guide & Risk-Free Rate Option -->
+            <div class="card schema-card">
+              <h3>Dataset Format &amp; Parameters</h3>
+              <p class="muted-text">
+                Columns are matched flexibly (case-insensitive). Include valuation history over multiple dates to calculate volatility, Sharpe ratio, monthly returns, and asset correlations.
+              </p>
+              <div class="schema-table-wrap">
+                <table class="mini-table">
+                  <thead>
+                    <tr>
+                      <th>Column</th>
+                      <th>Requirement</th>
+                      <th>Accepted Aliases</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><code>Date</code></td>
+                      <td><span class="req-pill">Required</span></td>
+                      <td>date, valuation_date, trade_date</td>
+                    </tr>
+                    <tr>
+                      <td><code>Asset</code></td>
+                      <td><span class="req-pill">Required</span></td>
+                      <td>asset, ticker, symbol, holding</td>
+                    </tr>
+                    <tr>
+                      <td><code>Invested_Amount</code></td>
+                      <td><span class="req-pill">Required*</span></td>
+                      <td>invested_amount, cost_basis, investment</td>
+                    </tr>
+                    <tr>
+                      <td><code>Current_Value</code></td>
+                      <td><span class="req-pill">Required*</span></td>
+                      <td>current_value, market_value, value</td>
+                    </tr>
+                    <tr>
+                      <td><code>Category</code></td>
+                      <td><span class="opt-pill">Optional</span></td>
+                      <td>category, asset_class, sector, type</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="footnote">*Alternatively supply <code>Quantity</code>, <code>Buy_Price</code>, and <code>Current_Price</code>.</p>
+
+              <div class="param-control">
+                <label for="riskFreeRateInput">Annual Risk-Free Rate (%) for Sharpe Ratio</label>
+                <div class="param-input-row">
+                  <input id="riskFreeRateInput" type="number" step="0.1" min="0" max="25" value="4.0" />
+                  <button id="recalculateRfBtn" class="btn btn-secondary btn-sm" type="button">Update Rf</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dataset Preview Table -->
+          <div class="card preview-card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Dataset Preview</h3>
+                <p id="previewSubtitle" class="card-subtitle">No file uploaded yet</p>
+              </div>
+              <div class="preview-controls">
+                <input id="previewSearchInput" type="search" class="search-input" placeholder="Filter preview by asset or date..." disabled />
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table id="previewTable" class="data-table">
+                <thead id="previewTableHead">
+                  <tr>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="previewTableBody">
+                  <tr>
+                    <td class="empty-table-cell">Upload a CSV or Excel file to inspect parsed rows and column mapping.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 3: PERFORMANCE ANALYSIS ==================== -->
+        <section id="view-performance" class="view-section" aria-label="Performance Analysis">
+          <div class="section-header">
+            <div>
+              <h2>Performance Analysis</h2>
+              <p>Track capital growth against cost basis, cumulative returns, and individual asset contributions.</p>
+            </div>
+          </div>
+
+          <div class="kpi-grid kpi-grid-4">
+            <article class="kpi-card">
+              <div class="kpi-header"><span class="kpi-label">Total Investment</span></div>
+              <div id="perfTotalInvestment" class="kpi-value mono">—</div>
+              <div class="kpi-sub">Latest cost basis in range</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-header"><span class="kpi-label">Current Portfolio Value</span></div>
+              <div id="perfCurrentValue" class="kpi-value mono">—</div>
+              <div class="kpi-sub">Latest market valuation</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-header"><span class="kpi-label">Net Unrealized / Total Gain</span></div>
+              <div id="perfNetGain" class="kpi-value mono">—</div>
+              <div class="kpi-sub">Market value minus cost basis</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-header"><span class="kpi-label">Annualized Return (CAGR)</span></div>
+              <div id="perfCagr" class="kpi-value mono">—</div>
+              <div class="kpi-sub">Time-weighted compounded rate</div>
+            </article>
+          </div>
+
+          <div class="charts-grid">
+            <article class="chart-card span-8">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Portfolio Value &amp; Cost Basis Trajectory</h3>
+                  <p class="card-subtitle">Detailed historical performance curve</p>
+                </div>
+              </div>
+              <div id="chartPerformanceDetail" class="chart-container chart-tall">
+                <div class="chart-empty-state">Upload a dataset to view detailed performance trajectory</div>
+              </div>
+            </article>
+
+            <article class="chart-card span-4">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Portfolio Weighting</h3>
+                  <p class="card-subtitle">Current allocation by asset</p>
+                </div>
+              </div>
+              <div id="chartAllocationDetail" class="chart-container chart-tall">
+                <div class="chart-empty-state">Upload a dataset to view allocation breakdown</div>
+              </div>
+            </article>
+          </div>
+
+          <div class="card table-card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Asset Performance Breakdown</h3>
+                <p class="card-subtitle">Latest holdings valuation, weight, and return performance</p>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Asset</th>
+                    <th>Category</th>
+                    <th class="num">Invested ($)</th>
+                    <th class="num">Current Value ($)</th>
+                    <th class="num">Net Gain/Loss ($)</th>
+                    <th class="num">Total Return %</th>
+                    <th class="num">Weight %</th>
+                  </tr>
+                </thead>
+                <tbody id="assetPerformanceTableBody">
+                  <tr>
+                    <td colspan="7" class="empty-table-cell">No dataset loaded.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 4: RISK ANALYSIS ==================== -->
+        <section id="view-risk" class="view-section" aria-label="Risk Analysis">
+          <div class="section-header">
+            <div>
+              <h2>Risk Analysis</h2>
+              <p>Evaluate portfolio volatility, downside drawdown, risk-adjusted Sharpe ratio, and diversification correlations.</p>
+            </div>
+          </div>
+
+          <div class="kpi-grid kpi-grid-4">
+            <article class="kpi-card">
+              <div class="kpi-header"><span class="kpi-label">Annualized Volatility</span></div>
+              <div id="riskVolatility" class="kpi-value mono">—</div>
+              <div id="riskVolatilitySub" class="kpi-sub">Standard deviation of returns</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-header"><span class="kpi-label">Sharpe Ratio</span></div>
+              <div id="riskSharpe" class="kpi-value mono">—</div>
+              <div id="riskSharpeSub" class="kpi-sub">Excess return per unit of risk</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-header"><span class="kpi-label">Maximum Drawdown</span></div>
+              <div id="riskMaxDrawdown" class="kpi-value mono">—</div>
+              <div class="kpi-sub">Peak-to-trough decline</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-header"><span class="kpi-label">Historical VaR (95%)</span></div>
+              <div id="riskVar95" class="kpi-value mono">—</div>
+              <div class="kpi-sub">5th percentile periodic return</div>
+            </article>
+          </div>
+
+          <div class="charts-grid">
+            <article class="chart-card span-6">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Risk vs Return Efficiency</h3>
+                  <p class="card-subtitle">Annualized volatility vs annualized return by asset</p>
+                </div>
+              </div>
+              <div id="chartRiskReturnDetail" class="chart-container chart-tall">
+                <div class="chart-empty-state">Upload a dataset to view Risk vs Return scatter plot</div>
+              </div>
+            </article>
+
+            <article class="chart-card span-6">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Asset Correlation Matrix</h3>
+                  <p class="card-subtitle">Diversification relationships across assets</p>
+                </div>
+              </div>
+              <div id="chartCorrelationDetail" class="chart-container chart-tall">
+                <div class="chart-empty-state">Upload a dataset to view Correlation Heatmap</div>
+              </div>
+            </article>
+          </div>
+
+          <div class="card table-card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Asset Risk Profile</h3>
+                <p class="card-subtitle">Annualized volatility, Sharpe ratio, and max drawdown per holding</p>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Asset</th>
+                    <th>Category</th>
+                    <th class="num">Annualized Return %</th>
+                    <th class="num">Annualized Volatility %</th>
+                    <th class="num">Sharpe Ratio</th>
+                    <th class="num">Max Drawdown %</th>
+                    <th class="num">Allocation Weight %</th>
+                  </tr>
+                </thead>
+                <tbody id="assetRiskTableBody">
+                  <tr>
+                    <td colspan="7" class="empty-table-cell">No dataset loaded.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 5: RETURN ANALYSIS ==================== -->
+        <section id="view-return" class="view-section" aria-label="Return Analysis">
+          <div class="section-header">
+            <div>
+              <h2>Return Analysis</h2>
+              <p>Inspect periodic return consistency, win rate, best and worst months, and monthly return history.</p>
+            </div>
+          </div>
+
+          <div class="kpi-grid kpi-grid-4">
+            <article class="kpi-card">
+              <div class="kpi-header"><span class="kpi-label">Average Monthly Return</span></div>
+              <div id="retAvgMonthly" class="kpi-value mono">—</div>
+              <div class="kpi-sub">Arithmetic mean monthly return</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-header"><span class="kpi-label">Best Month</span></div>
+              <div id="retBestMonth" class="kpi-value mono">—</div>
+              <div id="retBestMonthSub" class="kpi-sub">—</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-header"><span class="kpi-label">Worst Month</span></div>
+              <div id="retWorstMonth" class="kpi-value mono">—</div>
+              <div id="retWorstMonthSub" class="kpi-sub">—</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-header"><span class="kpi-label">Positive Period Rate</span></div>
+              <div id="retWinRate" class="kpi-value mono">—</div>
+              <div id="retWinRateSub" class="kpi-sub">Share of profitable months</div>
+            </article>
+          </div>
+
+          <div class="charts-grid">
+            <article class="chart-card span-12">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Monthly Portfolio Returns Breakdown</h3>
+                  <p class="card-subtitle">Period-over-period cashflow-adjusted monthly returns</p>
+                </div>
+              </div>
+              <div id="chartMonthlyDetail" class="chart-container chart-tall">
+                <div class="chart-empty-state">Upload a dataset to view Monthly Returns bar chart</div>
+              </div>
+            </article>
+          </div>
+
+          <div class="card table-card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Monthly Returns Ledger</h3>
+                <p class="card-subtitle">Calculated monthly opening value, ending value, net flow, and return %</p>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Month</th>
+                    <th class="num">Start Value ($)</th>
+                    <th class="num">End Value ($)</th>
+                    <th class="num">Net Capital Flow ($)</th>
+                    <th class="num">Market Gain/Loss ($)</th>
+                    <th class="num">Monthly Return %</th>
+                  </tr>
+                </thead>
+                <tbody id="monthlyReturnsTableBody">
+                  <tr>
+                    <td colspan="6" class="empty-table-cell">No dataset loaded.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 6: REPORTS ==================== -->
+        <section id="view-reports" class="view-section" aria-label="Reports & Export">
+          <div class="section-header">
+            <div>
+              <h2>Reports &amp; Export Center</h2>
+              <p>Download formatted PDF executive summaries or multi-sheet Excel workbooks reflecting your active date filter.</p>
+            </div>
+          </div>
+
+          <div class="reports-grid">
+            <!-- PDF Export Card -->
+            <article class="card report-card">
+              <div class="report-badge pdf">PDF</div>
+              <h3>Executive Portfolio Report (PDF)</h3>
+              <p>
+                Generates a structured PDF document containing your portfolio KPIs, date range metadata, asset allocation and performance table, risk profile, and monthly return summary.
+              </p>
+              <ul class="report-includes">
+                <li>Executive KPI summary table</li>
+                <li>Asset risk &amp; return metrics</li>
+                <li>Monthly returns performance table</li>
+                <li>Active date filter scope</li>
+              </ul>
+              <button id="exportPdfBtn" class="btn btn-primary" type="button" disabled>
+                Download PDF Report
+              </button>
+            </article>
+
+            <!-- Excel Export Card -->
+            <article class="card report-card">
+              <div class="report-badge excel">XLSX</div>
+              <h3>Full Analytical Workbook (Excel)</h3>
+              <p>
+                Exports a multi-sheet styled Excel workbook powered by Pandas and OpenPyXL with calculated portfolio metrics, asset breakdown, correlation matrix, and filtered dataset rows.
+              </p>
+              <ul class="report-includes">
+                <li>Sheet 1: KPI Summary &amp; Metadata</li>
+                <li>Sheet 2: Asset Performance &amp; Risk</li>
+                <li>Sheet 3: Monthly Returns History</li>
+                <li>Sheet 4: Asset Correlation Matrix</li>
+                <li>Sheet 5: Filtered Portfolio Data</li>
+              </ul>
+              <button id="exportExcelBtn" class="btn btn-primary" type="button" disabled>
+                Download Excel Report (.xlsx)
+              </button>
+            </article>
+          </div>
+
+          <!-- Active Scope & Sample Data Card -->
+          <div class="reports-grid secondary">
+            <article class="card">
+              <h3>Current Report Scope</h3>
+              <div class="scope-list">
+                <div class="scope-row">
+                  <span>Source Dataset</span>
+                  <strong id="reportScopeFile">None uploaded</strong>
+                </div>
+                <div class="scope-row">
+                  <span>Applied Date Window</span>
+                  <strong id="reportScopeDates">—</strong>
+                </div>
+                <div class="scope-row">
+                  <span>Total Investment</span>
+                  <strong id="reportScopeInvested" class="mono">—</strong>
+                </div>
+                <div class="scope-row">
+                  <span>Current Portfolio Value</span>
+                  <strong id="reportScopeValue" class="mono">—</strong>
+                </div>
+                <div class="scope-row">
+                  <span>Sharpe Ratio (Rf)</span>
+                  <strong id="reportScopeSharpe" class="mono">—</strong>
+                </div>
+              </div>
+            </article>
+
+            <article class="card">
+              <h3>Sample Dataset Templates</h3>
+              <p class="muted-text">
+                Download a clean synthetic multi-asset portfolio file to inspect the expected column layout or test all analytics features. Sample templates are clearly separated from live personal portfolios.
+              </p>
+              <div class="sample-btn-group">
+                <button id="reportSampleCsvBtn" class="btn btn-secondary" type="button">
+                  Download Sample CSV
+                </button>
+                <button id="reportSampleXlsxBtn" class="btn btn-secondary" type="button">
+                  Download Sample Excel (.xlsx)
+                </button>
+              </div>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== API SETTINGS MODAL ==================== -->
+  <div id="apiSettingsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="modalTitle">Backend API Configuration</h3>
+        <button id="closeModalBtn" class="icon-btn" type="button" aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="muted-text">
+          Set the FastAPI backend URL. Locally this defaults to <code>http://127.0.0.1:8000</code>. When deploying the frontend to Vercel, point this to your hosted Python FastAPI backend URL.
+        </p>
+        <div class="form-field">
+          <label for="apiUrlInput">FastAPI Base URL</label>
+          <input id="apiUrlInput" type="url" placeholder="http://127.0.0.1:8000" />
+        </div>
+        <div id="modalConnectionResult" class="connection-test-msg"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="resetApiUrlBtn" class="btn btn-ghost" type="button">Reset Default</button>
+        <button id="testSaveApiBtn" class="btn btn-primary" type="button">Test &amp; Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Scripts (Order matters) -->
+  <script src="js/config.js" defer></script>
+  <script src="js/api.js" defer></script>
+  <script src="js/charts.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>
